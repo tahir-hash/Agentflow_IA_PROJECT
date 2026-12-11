@@ -1,0 +1,208 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+@theme {
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Papier et encre : un plan de travail clair, froid, où les blocs apportent la couleur. */
+  --color-papier: #eceff3;
+  --color-trame: #c3cbd5;
+  --color-surface: #f8f9fb;
+  --color-filet: #d7dde4;
+  --color-encre: #18202b;
+  --color-encre-2: #566170;
+  --color-encre-3: #8a94a2;
+  --color-action: #26338a;
+  --color-action-clair: #e5e8f6;
+
+  /* Un pigment par type de bloc. */
+  --color-entree: #1f7d8c;
+  --color-agent: #3c3fa8;
+  --color-excel: #1c7a4c;
+  --color-fichiers: #a8650f;
+  --color-sortie: #8b3a6b;
+
+  /* États d'exécution. */
+  --color-attente: #c98208;
+  --color-attente-clair: #fbf1dc;
+  --color-erreur: #be3b2a;
+  --color-erreur-clair: #f9e4e0;
+  --color-ok: #1c7a4c;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-encre);
+  background: var(--color-papier);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01";
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
+}
+
+/* --- React Flow : on garde son moteur, on remplace son habillage. --- */
+.react-flow {
+  --xy-edge-stroke: #9aa4b1;
+  --xy-edge-stroke-width: 1.5;
+  --xy-handle-background-color: var(--color-surface);
+  --xy-handle-border-color: #7d8796;
+  --xy-connectionline-stroke: var(--color-action);
+  --xy-connectionline-stroke-width: 2;
+  --xy-selection-background-color: rgb(38 51 138 / 0.06);
+  --xy-selection-border: 1px dashed var(--color-action);
+  --xy-minimap-background-color: var(--color-surface);
+  --xy-controls-button-background-color: var(--color-surface);
+  --xy-controls-button-border-color: var(--color-filet);
+  font-family: var(--font-sans);
+}
+
+.react-flow__handle {
+  width: 11px;
+  height: 11px;
+  border-width: 2px;
+}
+
+.react-flow__handle.connectingto,
+.react-flow__handle-valid {
+  background: var(--color-action);
+  border-color: var(--color-action);
+}
+
+.react-flow__edge.actif .react-flow__edge-path {
+  stroke: var(--couleur-flux, var(--color-action));
+  stroke-width: 2.25;
+}
+
+.react-flow__edge.outil .react-flow__edge-path {
+  stroke-dasharray: 5 4;
+}
+
+.react-flow__controls {
+  box-shadow: none;
+  border: 1px solid var(--color-filet);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.react-flow__minimap {
+  border: 1px solid var(--color-filet);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.react-flow__attribution {
+  background: transparent;
+  font-size: 10px;
+  opacity: 0.55;
+}
+
+/* Le seul mouvement autonome de l'interface : le bloc qui travaille respire. */
+@keyframes respire {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px var(--halo),
+      0 0 0 0 var(--halo);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px var(--halo),
+      0 0 0 9px transparent;
+  }
+}
+
+.bloc-actif {
+  animation: respire 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bloc-actif {
+    animation: none;
+  }
+  .react-flow__edge.animated path {
+    animation: none;
+  }
+}
+
+/* Texte rendu depuis le Markdown de l'agent. */
+.prose-agent {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.prose-agent > * + * {
+  margin-top: 0.6em;
+}
+.prose-agent h1,
+.prose-agent h2,
+.prose-agent h3 {
+  font-weight: 650;
+  font-size: 14.5px;
+  margin-top: 1em;
+}
+.prose-agent ul {
+  list-style: disc;
+  padding-left: 1.2em;
+}
+.prose-agent ol {
+  list-style: decimal;
+  padding-left: 1.3em;
+}
+.prose-agent code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--color-papier);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.prose-agent table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.prose-agent th {
+  text-align: left;
+  font-weight: 600;
+  border-bottom: 1.5px solid var(--color-encre);
+  padding: 4px 8px 4px 0;
+}
+.prose-agent td {
+  border-bottom: 1px solid var(--color-filet);
+  padding: 4px 8px 4px 0;
+}
+.prose-agent hr {
+  border: 0;
+  border-top: 1px solid var(--color-filet);
+}
+
+.defile {
+  scrollbar-width: thin;
+  scrollbar-color: #c3cbd5 transparent;
+}
+
+/* Nos types « input » et « output » portent les mêmes noms que les nœuds intégrés de React Flow :
+   on neutralise leur habillage par défaut. */
+.react-flow__node-input,
+.react-flow__node-output,
+.react-flow__node-default {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  width: auto;
+  text-align: left;
+  color: inherit;
+  font-size: inherit;
+  box-shadow: none !important;
+}
