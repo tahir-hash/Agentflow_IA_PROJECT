@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+backend/var/
+backend/workspace/archives/
+backend/workspace/data/resultats.xlsx
+node_modules/
+dist/
+backend/workspace/data/archives/
+*.tsbuildinfo
