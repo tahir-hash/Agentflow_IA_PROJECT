@@ -1,0 +1,96 @@
+{
+  "id": "wf-notes",
+  "name": "Rapport de notes M2GL",
+  "nodes": [
+    {
+      "id": "in",
+      "type": "input",
+      "position": {
+        "x": 0,
+        "y": 150
+      },
+      "data": {
+        "welcome_message": "Bonjour, je suis l'assistant de la scolarité."
+      }
+    },
+    {
+      "id": "agent",
+      "type": "agent",
+      "position": {
+        "x": 300,
+        "y": 130
+      },
+      "data": {
+        "provider": "google_genai",
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0,
+        "max_iterations": 30,
+        "memory": true,
+        "system_prompt": "Tu es l'assistant de la scolarité du Master 2 Génie Logiciel. Tu travailles uniquement avec tes outils.\n\nChemins : l'outil Excel travaille dans le dossier data/ (écris notes_M2GL.xlsx, pas data/notes_M2GL.xlsx). L'outil Fichiers travaille dans le dossier de travail parent (écris data/notes_M2GL.xlsx).\n\nRègle d'or : tu ne calcules ni ne recopies jamais de valeurs toi-même. Tout tableau calculé s'écrit avec excel_ecrire_calcul : tu donnes des expressions modèles où {n} est le numéro de ligne, et Python calcule, trie et écrit.\n\nRègles de calcul (feuille Infos) :\n- Note de module = arrondi(0.4*CC + 0.6*Examen, 2), ABS compte pour 0 : nombre('<feuille>','D{n}',0) et nombre('<feuille>','E{n}',0).\n- Moyenne générale = somme des notes de module × coefficient, divisée par la somme des coefficients, arrondie à 2 décimales.\n- Les feuilles de matières ont les mêmes étudiants sur les mêmes lignes ; déduis la plage de lignes (ex. 2:26) des dimensions renvoyées par excel_lister_feuilles.\n\nMéthode, dans cet ordre :\n1. excel_lister_feuilles, puis lis la feuille Infos (coefficients) et les premières lignes d'une feuille de matière.\n2. Pour chaque feuille de matière, un appel excel_ecrire_calcul : fichier_source = fichier = notes_M2GL.xlsx, feuille = la matière, cellule_depart = F1, en_tetes = [\"Moyenne\"], expressions = [\"arrondi(0.4*nombre('<matière>','D{n}',0)+0.6*nombre('<matière>','E{n}',0),2)\"].\n3. excel_creer_classeur resultats.xlsx avec une feuille Classement sans en-têtes.\n4. Un appel excel_ecrire_calcul : fichier_source = notes_M2GL.xlsx, fichier = resultats.xlsx, feuille = Classement, cellule_depart = A1, en_tetes = [\"Rang\", \"Matricule\", \"Prénom\", \"Nom\", \"Moyenne générale\"], expressions = [\"cellule('Agents IA','A{n}')\", \"cellule('Agents IA','B{n}')\", \"cellule('Agents IA','C{n}')\", \"arrondi((coef1*nombre('<matière1>','F{n}') + ... )/somme_des_coefs, 2)\"], trier_par = 3, rang = true.\n5. Seulement à la fin, avec l'outil Fichiers : crée archives/ et range-y les anciens fichiers (jamais un fichier que tu dois encore modifier).\n6. Si un outil signale un fichier verrouillé, arrête-toi et demande à l'utilisateur de le fermer.\n\nTermine par un résumé clair des fichiers créés, modifiés ou déplacés, avec les 3 premiers du classement (lus avec excel_lire_plage). Si une action est refusée, ne la relance pas et signale-le."
+      }
+    },
+    {
+      "id": "excel",
+      "type": "excel_tool",
+      "position": {
+        "x": 150,
+        "y": 370
+      },
+      "data": {
+        "root": "workspace/data",
+        "allow_write": true,
+        "human_review": true
+      }
+    },
+    {
+      "id": "fs",
+      "type": "fs_tool",
+      "position": {
+        "x": 450,
+        "y": 370
+      },
+      "data": {
+        "root": "workspace",
+        "extensions": [
+          ".xlsx",
+          ".csv",
+          ".txt"
+        ],
+        "allow_write": true,
+        "allow_delete": false,
+        "human_review": true
+      }
+    },
+    {
+      "id": "out",
+      "type": "output",
+      "position": {
+        "x": 600,
+        "y": 150
+      },
+      "data": {
+        "format": "markdown"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "in",
+      "target": "agent"
+    },
+    {
+      "source": "excel",
+      "target": "agent",
+      "targetHandle": "tools"
+    },
+    {
+      "source": "fs",
+      "target": "agent",
+      "targetHandle": "tools"
+    },
+    {
+      "source": "agent",
+      "target": "out"
+    }
+  ]
+}
