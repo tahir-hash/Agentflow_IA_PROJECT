@@ -1,0 +1,28 @@
+# AgentFlow avec Docker Compose : « docker compose up --build », puis http://localhost:8080
+services:
+  api:
+    build: ./backend
+    env_file:
+      - path: ./backend/.env # GOOGLE_API_KEY (ou GROQ_API_KEY)
+        required: false
+    volumes:
+      # Le dossier de travail est monté depuis ton disque : les fichiers que l'agent lit, écrit
+      # ou déplace sont les tiens, visibles dans backend/workspace, et survivent au conteneur.
+      - ./backend/workspace:/app/workspace
+      # Les bases SQLite (workflows, exécutions, journal, checkpoints) dans un volume nommé.
+      - donnees:/app/var
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  front:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  donnees:

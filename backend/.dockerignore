@@ -1,0 +1,8 @@
+.venv
+.env
+var
+workspace
+tests
+__pycache__
+*.pyc
+.pytest_cache
